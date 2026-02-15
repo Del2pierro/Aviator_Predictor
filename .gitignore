@@ -1,0 +1,29 @@
+# Environnements virtuels
+venv/
+env/
+.env
+
+# Fichiers Python compilés
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Fichiers de log
+*.log
+
+# Fichiers système
+.DS_Store
+Thumbs.db
+
+# IDE / éditeurs
+.vscode/
+.idea/
+
+# Base de données locale
+*.sqlite3
+
+# Node / Frontend (si tu as du JS / Node)
+node_modules/
+dist/
+build/  

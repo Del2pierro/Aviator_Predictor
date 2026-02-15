@@ -1,0 +1,564 @@
+# 🎮 Aviator Prediction System
+
+Un système de prédiction en temps réel pour le jeu Aviator utilisant la vision par ordinateur, la détection d'objets YOLO et l'apprentissage automatique.
+
+## 📋 Table des matières
+
+- [Caractéristiques](#-caractéristiques)
+- [Architecture](#-architecture)
+- [Prérequis](#-prérequis)
+- [Installation](#-installation)
+- [Utilisation](#-utilisation)
+- [Structure du projet](#-structure-du-projet)
+- [Modules](#-modules)
+- [Configuration](#-configuration)
+- [Troubleshooting](#-troubleshooting)
+
+## ✨ Caractéristiques
+
+- **Capture d'écran en temps réel** : Capture vidéo 60 FPS avec `mss`
+- **Détection YOLO** : Localisation des multiplicateurs avec YOLOv8
+- **Reconnaissance optique de caractères (OCR)** : Extraction des valeurs de multiplicateurs via Tesseract
+- **Stockage des données** : Base de données SQLite pour la sauvegarde historique
+- **Prédictions intelligentes** : Régression polynomiale et analyse statistique
+- **Dashboard interactif** : Visualisation avec Streamlit
+
+## 🏗️ Architecture
+
+```
+Capture d'écran (60 FPS)
+        ↓
+    YOLO Détection → Localise les multiplicateurs
+        ↓
+    OCR Tesseract → Extrait les valeurs numériques
+        ↓
+    Dataset SQLite → Stocke les données
+        ↓
+    Modèle Prédictif → Analyse et prédit
+        ↓
+    Dashboard Streamlit → Visualisation
+```
+
+## 📦 Prérequis
+
+### Système d'exploitation
+
+- **Windows 10/11** (recommandé)
+- Python 3.10 ou supérieur
+
+### Logiciels externes
+
+1. **Tesseract-OCR** : Reconnaissance de texte
+   - Télécharger depuis : https://github.com/UB-Mannheim/tesseract/wiki
+   - Ajouter au PATH système ou configurer dans le code
+
+2. **PyTorch** : Framework pour YOLO
+   - GPU NVIDIA (optionnel mais recommandé pour performances)
+   - CUDA 11.8+ si GPU
+
+3. **Modèle YOLO** : Poids pré-entraînés
+   - Location : `../runs/detect/only_multiplier_DET/weights/best.pt`
+   - À entraîner ou télécharger selon votre config
+
+## 🚀 Installation
+
+### 1. Cloner le repository
+
+```bash
+cd "c:\Users\pierr\OneDrive\Desktop\vscode\aviator prediction"
+```
+
+### 2. Créer un environnement virtuel
+
+```bash
+python -m venv env
+env\Scripts\activate  # Windows
+# source env/bin/activate  # Linux/Mac
+```
+
+### 3. Installer les dépendances
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configurer Tesseract
+
+```bash
+# Variable d'environnement (Windows)
+setx TESSERACT_CMD "C:\Program Files\Tesseract-OCR\tesseract.exe"
+```
+
+Ou modifier dans `ocr_reader.py` :
+
+```python
+pytesseract.pytesseract.pytesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+```
+
+### 5. Vérifier le chemin du modèle YOLO
+
+Éditer `detector_yolo.py` si nécessaire :
+
+```python
+model_path='../runs/detect/only_multiplier_DET/weights/best.pt'
+```
+
+## 📖 Utilisation
+
+### Mode Principal - Prédiction en temps réel
+
+```bash
+python main.py
+```
+
+Cela va :
+
+- ✅ Capturer l'écran en continu
+- ✅ Détecter les multiplicateurs
+- ✅ Extraire les valeurs par OCR
+- ✅ Stocker dans la base de données
+- ✅ Afficher les détections en live
+
+**Contrôles** :
+
+- `Q` : Quitter l'application
+
+### Mode Dashboard - Visualisation des données
+
+```bash
+streamlit run dashboard.py
+```
+
+Ouvre une interface web (http://localhost:8501) avec :
+
+- 📊 Multiplicateurs en temps réel
+- 📈 Historique graphique
+- 🎯 Prédictions du prochain multiplicateur
+- 📊 Intervalle de confiance
+
+## 📂 Structure du projet
+
+```
+aviator_prediction/
+├── main.py                          # Point d'entrée principal
+├── dashboard.py                     # Interface Streamlit
+├── requirements.txt                 # Dépendances Python
+├── README.md                        # Ce fichier
+├── aviator_data.db                  # Base de données SQLite (généré)
+│
+├── Modules/
+│   ├── dataset.py                   # Gestion de la base de données
+│   ├── detector_yolo.py             # Détection YOLO
+│   ├── ocr_reader.py                # Extraction OCR
+│   ├── screen_capture.py            # Capture d'écran
+│   └── train_predict.py             # Modèles de prédiction
+│
+└── YoloVision/
+    ├── data.yaml                    # Configuration données YOLO
+    ├── train.py                     # Script d'entraînement
+    └── yolov8n.pt                   # Poids YOLO Nano pré-entraînés
+```
+
+## 🔧 Modules
+
+### `screen_capture.py`
+
+**Responsabilités** :
+
+- Capture d'écran via `mss` à 60 FPS
+- Conversion en images PIL
+- Loop de capture avec callback
+
+**Classes** :
+
+- `ScreenCapture` : Gestion de la capture vidéo
+
+```python
+capture = ScreenCapture(monitor=1, fps=60)
+capture.capture_loop(callback_function)
+```
+
+**Paramètres** :
+
+- `monitor` : Index du moniteur (1 = principal)
+- `fps` : Fréquence d'images par seconde
+
+---
+
+### `detector_yolo.py`
+
+**Responsabilités** :
+
+- Détection d'objets avec YOLOv8
+- Suivi des objets (tracking)
+- Exploitation GPU/CPU automatique
+
+**Classes** :
+
+- `YOLODetector` : Modèle de détection
+
+```python
+detector = YOLODetector(model_path='best.pt')
+detections = detector.detect(frame)  # Liste de détections
+```
+
+**Structure de détection** :
+
+```python
+{
+    'bbox': (x1, y1, x2, y2),      # Boîte englobante
+    'confidence': 0.95,             # Confiance de détection
+    'label': 'multiplier',          # Classe détectée
+    'track_id': 1                   # ID de suivi
+}
+```
+
+**Paramètres YOLO** :
+
+- `persist=True` : Active le suivi entre frames
+- `conf=0.3` : Seuil de confiance
+- `iou=0.5` : Intersection over Union
+
+---
+
+### `ocr_reader.py`
+
+**Responsabilités** :
+
+- Reconnaissance optique de caractères
+- Extraction des valeurs numériques
+- Prétraitement d'image
+
+**Classes** :
+
+- `OCRReader` : Lecteur Tesseract
+
+```python
+ocr = OCRReader()
+multiplier = ocr.extract_multiplier(image, bbox)  # float
+```
+
+**Étapes** :
+
+1. Découpage de la zone OCR (bbox)
+2. Conversion en niveaux de gris
+3. Seuillage OTSU automatique
+4. Extraction Tesseract
+5. Parsing regex du résultat
+
+---
+
+### `dataset.py`
+
+**Responsabilités** :
+
+- Gestion SQLite
+- Import/export CSV
+- Récupération des données
+
+**Classes** :
+
+- `Dataset` : Base de données des multiplicateurs
+
+```python
+dataset = Dataset('aviator_data.db')
+dataset.add_entry(1.53)              # Ajoute une valeur
+data = dataset.get_data()            # Récupère tout (DataFrame)
+dataset.save_to_csv('export.csv')    # Exporte en CSV
+dataset.load_from_csv('import.csv')  # Importe depuis CSV
+```
+
+**Schema SQLite** :
+
+```sql
+CREATE TABLE multipliers (
+    id INTEGER PRIMARY KEY,
+    timestamp TEXT,
+    multiplier REAL
+)
+```
+
+---
+
+### `train_predict.py`
+
+**Responsabilités** :
+
+- Analyse statistique des séries temporelles
+- Prédictions par régression
+- Calcul d'intervalles de confiance
+
+**Classes** :
+
+- `Predictor` : Modèle de prédiction
+
+```python
+predictor = Predictor(window=50)
+results = predictor.predict_next(dataframe)
+```
+
+**Méthodes** :
+
+1. `analyze_data(df)` : Moyennes mobiles simples
+   - Fenêtre : 50 dernières valeurs
+   - Sortie : moyenne, écart-type, IC
+
+2. `predict_next(df)` : Régression polynomiale (deg=2)
+   - Utilise : 100 derniers points
+   - Modèle : Y = a*X² + b*X + c
+   - IC : ±1.96 × std(résidus)
+
+**Résultats** :
+
+```python
+{
+    'rolling_mean': 1.45,
+    'rolling_std': 0.32,
+    'prediction': 1.52,
+    'confidence_interval': (1.20, 1.84)
+}
+```
+
+---
+
+### `main.py` (AviatorPredictor)
+
+**Responsabilités** :
+
+- Orchestration système complet
+- Gestion état du round
+- Affichage vidéo avec OpenCV
+
+**Classes** :
+
+- `AviatorPredictor` : Système principal
+
+```python
+app = AviatorPredictor()
+app.run()  # Lance la boucle capure/traitement
+```
+
+**État du Round** :
+
+```python
+{
+    'active': bool,                 # Multiplicateur visible?
+    'multiplier_bbox': tuple,       # Boîte englobante
+    'last_multiplier_frame': image,  # Frame du multiplicateur
+    'ocr_done': bool,               # OCR exécuté?
+    'last_seen_time': float         # Timestamp dernière détection
+}
+```
+
+**Flux de traitement** :
+
+1. Capture frame
+2. Détection YOLO → active = True
+3. Attente 2 secondes après disparition
+4. Exécute OCR sur frame enregistrée
+5. Ajoute à la base de données
+6. Affiche avec détections entourées
+
+**Paramètres clés** :
+
+- `OCR_DELAY_SECONDS = 2.0` : Délai avant OCR après disparition
+- `DISPLAY_WIDTH = 800` : Largeur fenêtre affichage
+- `DISPLAY_HEIGHT = 600` : Hauteur fenêtre affichage
+
+---
+
+### `dashboard.py` (Streamlit)
+
+**Responsabilités** :
+
+- Interface utilisateur web
+- Visualisation temps réel
+- Auto-refresh des données
+
+**Composants** :
+
+- Dernier multiplicateur + timestamp
+- Prédiction avec IC
+- Graphique historique temps/multiplicateur
+- Auto-refresh toutes les secondes
+
+```bash
+streamlit run dashboard.py
+# Ouvre http://localhost:8501
+```
+
+## ⚙️ Configuration
+
+### Variables d'environnement importantes
+
+#### Tesseract OCR
+
+```bash
+# Windows PowerShell
+$env:TESSERACT_CMD = 'C:\Program Files\Tesseract-OCR\tesseract.exe'
+
+# Windows CMD
+setx TESSERACT_CMD "C:\Program Files\Tesseract-OCR\tesseract.exe"
+```
+
+#### PyTorch GPU (optionnel)
+
+```bash
+# Si vous avez une GPU NVIDIA
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
+```
+
+### Paramètres ajustables
+
+**Dans `main.py`** :
+
+```python
+OCR_DELAY_SECONDS = 2.0          # Délai avant OCR
+DISPLAY_WIDTH = 800              # Fenêtre affichage
+DISPLAY_HEIGHT = 600
+```
+
+**Dans `detector_yolo.py`** :
+
+```python
+conf=0.3                         # Seuil confiance détection
+iou=0.5                          # IoU pour NMS
+```
+
+**Dans `train_predict.py`** :
+
+```python
+window=50                        # Taille fenêtre mobile
+degree=2                         # Degré polynôme
+```
+
+**Dans `screen_capture.py`** :
+
+```python
+monitor=1                        # Index moniteur
+fps=60                          # Fréquence capture
+```
+
+## 🐛 Troubleshooting
+
+### ❌ Error: "tesseract is not installed"
+
+**Solution** :
+
+1. Télécharger Tesseract depuis https://github.com/UB-Mannheim/tesseract/wiki
+2. Installer avec options "Add to PATH"
+3. Ou configurer manuellement :
+
+```python
+import pytesseract
+pytesseract.pytesseract.pytesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
+```
+
+### ❌ Error: CUDA not available (GPU)
+
+**Solution** :
+
+- Le système basculera automatiquement sur CPU
+- Pour utiliser GPU : `pip install torch --index-url https://download.pytorch.org/whl/cu118`
+- Vérifier : `python -c "import torch; print(torch.cuda.is_available())"`
+
+### ❌ Pas de détections YOLO
+
+**Vérifier** :
+
+1. Chemin du modèle : `detector_yolo.py` ligne 7
+2. Format image : YOLOv8 accepte BGR (OpenCV)
+3. Seuil confiance : augmenter `conf=0.3` si détections manquantes
+
+### ❌ Streamlit ne démarre pas
+
+**Solution** :
+
+```bash
+# Réinstaller streamlit
+pip install --upgrade streamlit
+
+# Ou utiliser localement
+streamlit run dashboard.py --server.runOnSave true
+```
+
+### ❌ Performance lente / GPU pas utilisé
+
+**Optimisations** :
+
+```python
+# Dans detector_yolo.py
+self.model.to('cuda')  # Force GPU
+results = self.model(image, half=True)  # Precision FP16
+
+# Dans main.py
+# Réduire FPS si nécessaire
+monitor = ScreenCapture(fps=30)  # Au lieu de 60
+```
+
+### ❌ No module named 'Modules'
+
+**Solution** :
+
+```bash
+# S'assurer d'être dans le bon répertoire
+cd "C:\Users\pierr\OneDrive\Desktop\vscode\aviator prediction"
+
+# Vérifier PYTHONPATH
+python -c "import sys; print(sys.path)"
+```
+
+### ❌ Database locked
+
+**Solution** :
+
+```bash
+# Fermer tous les processus
+taskkill /F /IM python.exe
+
+# Ou supprimer et recréer (perdra données)
+rm aviator_data.db
+python main.py
+```
+
+---
+
+## 📊 Exemple d'utilisation complète
+
+```bash
+# Terminal 1 : Lancer le système de prédiction
+python main.py
+
+# Terminal 2 : Lancer le dashboard (dans 10 secondes)
+streamlit run dashboard.py
+```
+
+Puis ouvrir http://localhost:8501 pour voir :
+
+- État en temps réel
+- Prédictions
+- Graphiques
+
+## 🔍 Vers futur
+
+- [ ] Interface GUI native (PyQt/Tkinter)
+- [ ] Modèles prédictifs avancés (LSTM, GRU)
+- [ ] Multi-GPU support
+- [ ] Export des prédictions API REST
+- [ ] Alertes temps réel
+- [ ] Tests unitaires complets
+- [ ] Docker container
+
+## 📝 Licence
+
+Projet personnel - Tous droits réservés
+
+## 👨‍💻 Auteur
+
+Développé pour l'analyse du jeu Aviator
+
+---
+
+**Dernière mise à jour** : Février 2026
+**Version Python** : 3.10+
+**Framework** : Streamlit + YOLO + Scikit-learn

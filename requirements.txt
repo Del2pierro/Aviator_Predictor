@@ -1,0 +1,38 @@
+# Core Dependencies
+numpy==2.2.6
+pandas==2.2.3
+torch==2.4.1
+torchvision==0.19.1
+
+# Computer Vision & Object Detection
+opencv-python==4.10.1.26
+ultralytics==8.3.41
+Pillow==10.4.0
+albumentations==2.0.8
+
+# OCR & Text Processing
+pytesseract==0.3.10
+
+# Machine Learning & Statistics
+scikit-learn==1.6.1
+statsmodels==0.14.2
+scipy==1.17.0
+
+# Screen Capture & System Control
+mss==9.0.1
+pyautogui==0.9.54
+
+# Data Visualization & Dashboard
+streamlit==1.42.1
+matplotlib==3.10.8
+altair==6.0.0
+
+# Utilities
+tqdm==4.67.1
+requests==2.31.0
+python-dateutil==2.8.2
+
+# Development (optional)
+pytest==8.0.2
+black==24.10.0
+pylint==3.2.6
