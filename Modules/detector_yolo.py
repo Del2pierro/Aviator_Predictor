@@ -4,7 +4,7 @@ import numpy as np
 import torch
 
 class YOLODetector:
-    def __init__(self, model_path='YoloVision/only_multiplier_DET/weights/best.pt', device=None):
+    def __init__(self, model_path='/YoloVision/only_multiplier_DET/weights/best.pt', device=None):
         # Choisir automatiquement le device
         self.device = device if device else ('cuda:0' if torch.cuda.is_available() else 'cpu')
         self.model = YOLO(model_path)
@@ -13,7 +13,7 @@ class YOLODetector:
     def detect(self, image):
         """Detect and track objects in the image. Returns list of detections with track IDs."""
         results = self.model.track(
-            image,
+            image, 
             persist=True,
             tracker="bytetrack.yaml",
             conf=0.3,
