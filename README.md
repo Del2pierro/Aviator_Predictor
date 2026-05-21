@@ -2,6 +2,13 @@
 
 Un système de prédiction en temps réel pour le jeu Aviator utilisant la vision par ordinateur, la détection d'objets YOLO et l'apprentissage automatique.
 
+> [!WARNING]
+> ## 🛑 Avertissement de Non-Responsabilité (Disclaimer)
+> Ce projet est développé à des fins **strictement éducatives, pédagogiques et de recherche technique**. 
+> - **Aucune incitation au jeu :** Cette application n'a absolument pas vocation à encourager les jeux de hasard ou d'argent réel.
+> - **Risques financiers :** Les jeux d'argent comportent des risques importants de dépendance et de pertes financières. 
+> - **Absence de garantie :** Les modèles statistiques et de Deep Learning (Régression OLS, LSTM, etc.) fournissent des estimations probabilistes théoriques qui ne garantissent en aucun cas des gains futurs. N'utilisez pas ces informations pour des paris réels.
+
 ## 📋 Table des matières
 
 - [Caractéristiques](#-caractéristiques)
@@ -21,9 +28,11 @@ Un système de prédiction en temps réel pour le jeu Aviator utilisant la visio
 - **Reconnaissance optique de caractères (OCR)** : Extraction des valeurs de multiplicateurs via Tesseract
 - **Stockage des données** : Base de données SQLite pour la sauvegarde historique
 - **Prédictions intelligentes** : Régression polynomiale et analyse statistique
-- **Dashboard interactif** : Visualisation avec Streamlit
+- **Dashboard Cockpit Interactif** : Visualisation haut de gamme avec Next.js et Tailwind CSS
 
-## 🏗️ Architecture
+## 🏗️ Architecture Technique Réseau
+
+Le système fonctionne selon un modèle client-serveur moderne découplé :
 
 ```
 Capture d'écran (60 FPS)
@@ -32,11 +41,13 @@ Capture d'écran (60 FPS)
         ↓
     OCR Tesseract → Extrait les valeurs numériques
         ↓
-    Dataset SQLite → Stocke les données
+    Dataset SQLite → Stocke l'historique de vol
         ↓
-    Modèle Prédictif → Analyse et prédit
+    Modèles Prédictifs → Calculs statistiques (MCO / Log-Normal / LSTM)
         ↓
-    Dashboard Streamlit → Visualisation
+    API REST (FastAPI) → Expose les données et prédictions (Port 8000)
+        ↓
+    Cockpit Dashboard (Next.js / React) → Rendu haut de gamme interactif (Port 3000)
 ```
 
 ## 📦 Prérequis
@@ -123,18 +134,25 @@ Cela va :
 
 - `Q` : Quitter l'application
 
-### Mode Dashboard - Visualisation des données
+### Mode Dashboard Cockpit Moderne (API + Next.js)
 
+Pour lancer le nouveau cockpit de contrôle interactif complet, démarrez les deux services suivants en parallèle :
+
+#### 1. Démarrer le Serveur Backend (FastAPI)
 ```bash
-streamlit run dashboard.py
+# Activer l'environnement virtuel et lancer le serveur FastAPI
+env\Scripts\activate
+python -m uvicorn api.main:app --reload --port 8000
 ```
+*L'API REST sera disponible sur `http://127.0.0.1:8000` et s'occupera d'interroger SQLite et de faire tourner les prédictions.*
 
-Ouvre une interface web (http://localhost:8501) avec :
-
-- 📊 Multiplicateurs en temps réel
-- 📈 Historique graphique
-- 🎯 Prédictions du prochain multiplicateur
-- 📊 Intervalle de confiance
+#### 2. Démarrer le Serveur Frontend (Next.js / Tailwind CSS)
+```bash
+# Se déplacer dans le dossier du frontend et lancer le serveur de dev
+cd web
+npm run dev
+```
+*Le cockpit interactif et dynamique sera accessible à l'adresse **`http://localhost:3000`** avec rafraîchissement automatique en temps réel de l'API et mode simulateur intégré.*
 
 ## 📂 Structure du projet
 

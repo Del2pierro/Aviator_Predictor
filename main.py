@@ -32,13 +32,13 @@ class AviatorPredictor:
             "last_seen_time": None
         }  
 
-        self.screen_width, self.screen_height = pyautogui.size()
-        cv2.namedWindow('Aviator Tracking', cv2.WINDOW_NORMAL)
-        cv2.moveWindow(
-            'Aviator Tracking',
-            (self.screen_width - self.DISPLAY_WIDTH) // 2,
-            (self.screen_height - self.DISPLAY_HEIGHT) // 2
-        )
+        # self.screen_width, self.screen_height = pyautogui.size()
+        # cv2.namedWindow('Aviator Tracking', cv2.WINDOW_NORMAL)
+        # cv2.moveWindow(
+        #     'Aviator Tracking',
+        #     (self.screen_width - self.DISPLAY_WIDTH) // 2,
+        #     (self.screen_height - self.DISPLAY_HEIGHT) // 2
+        # )
 
     def process_frame(self, frame):
         frame_cv = cv2.cvtColor(np.array(frame), cv2.COLOR_RGB2BGR)
@@ -74,21 +74,21 @@ class AviatorPredictor:
                     rs["last_seen_time"] = None
                     rs["last_multiplier_frame"] = None
 
-        for det in detections:
-            x1, y1, x2, y2 = map(int, det["bbox"])
-            color = (255, 0, 0) if det["label"].lower() == "multiplier" else (0, 255, 0)
-            cv2.rectangle(frame_cv, (x1, y1), (x2, y2), color, 2)
-            cv2.putText(frame_cv, det["label"], (x1, y1 - 10),
-                        cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
+        # for det in detections:
+        #     x1, y1, x2, y2 = map(int, det["bbox"])
+        #     color = (255, 0, 0) if det["label"].lower() == "multiplier" else (0, 255, 0)
+        #     cv2.rectangle(frame_cv, (x1, y1), (x2, y2), color, 2)
+        #     cv2.putText(frame_cv, det["label"], (x1, y1 - 10),
+        #                 cv2.FONT_HERSHEY_SIMPLEX, 0.6, color, 2)
 
-        status = "ROUND ACTIVE" if rs["active"] else "WAITING"
-        cv2.putText(frame_cv, status, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1,
-                    (0, 255, 0) if rs["active"] else (0, 0, 255), 2)
+        # status = "ROUND ACTIVE" if rs["active"] else "WAITING"
+        # cv2.putText(frame_cv, status, (10, 30), cv2.FONT_HERSHEY_SIMPLEX, 1,
+        #             (0, 255, 0) if rs["active"] else (0, 0, 255), 2)
 
-        cv2.imshow("Aviator Tracking", frame_cv)
-        if cv2.waitKey(1) & 0xFF == ord('q'):
-            cv2.destroyAllWindows()
-            exit()
+        # cv2.imshow("Aviator Tracking", frame_cv)
+        # if cv2.waitKey(1) & 0xFF == ord('q'):
+        #     cv2.destroyAllWindows()
+        #     exit()
 
         return frame_cv
 

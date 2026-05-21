@@ -2,11 +2,19 @@ from ultralytics import YOLO
 import cv2
 import numpy as np
 import torch
+import os
 
 class YOLODetector:
-    def __init__(self, model_path='/YoloVision/only_multiplier_DET/weights/best.pt', device=None):
+    def __init__(self, model_path=None, device=None):
         # Choisir automatiquement le device
         self.device = device if device else ('cuda:0' if torch.cuda.is_available() else 'cpu')
+        
+        # If no model_path provided, use the default location relative to this file
+        if model_path is None:
+            module_dir = os.path.dirname(os.path.abspath(__file__))
+            model_path = os.path.join(module_dir, "..", "YoloVision", "only_multiplier_DET", "weights", "best.pt")
+            model_path = os.path.abspath(model_path)
+        
         self.model = YOLO(model_path)
         self.model.to(self.device)  # Force inference sur le bon device
 
