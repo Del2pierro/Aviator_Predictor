@@ -158,23 +158,33 @@ npm run dev
 
 ```
 aviator_prediction/
-├── main.py                          # Point d'entrée principal
-├── dashboard.py                     # Interface Streamlit
+├── main.py                          # Point d'entrée de capture YOLO/OCR en direct
+├── api.py                           # Démarreur rapide de l'API Backend
 ├── requirements.txt                 # Dépendances Python
 ├── README.md                        # Ce fichier
 ├── aviator_data.db                  # Base de données SQLite (généré)
 │
-├── Modules/
-│   ├── dataset.py                   # Gestion de la base de données
-│   ├── detector_yolo.py             # Détection YOLO
-│   ├── ocr_reader.py                # Extraction OCR
-│   ├── screen_capture.py            # Capture d'écran
-│   └── train_predict.py             # Modèles de prédiction
+├── api/                             # Répertoire du serveur FastAPI
+│   ├── main.py                      # Orchestrateur API
+│   ├── status.py                    # Endpoint statut base de données
+│   ├── history.py                   # Endpoint historique des décollages
+│   └── predict.py                   # Endpoint de calcul prédictif OLS & LSTM
 │
-└── YoloVision/
-    ├── data.yaml                    # Configuration données YOLO
-    ├── train.py                     # Script d'entraînement
-    └── yolov8n.pt                   # Poids YOLO Nano pré-entraînés
+├── web/                             # Répertoire du cockpit Next.js / Tailwind CSS
+│   ├── src/app/page.js              # Orchestrateur réactif & Polling
+│   └── src/app/components/          # Composants modulaires (Radar, Tendance, etc.)
+│
+├── Modules/                         # Cœur de traitement IA et Capture
+│   ├── dataset.py                   # Gestion SQLite & CSV
+│   ├── detector_yolo.py             # Détection de zone YOLOv8
+│   ├── ocr_reader.py                # Extraction de texte par OCR Tesseract
+│   ├── screen_capture.py            # Capture vidéo rapide à 60 FPS
+│   └── train_predict.py             # Régression polynomiale MCO & Volatilité
+│
+└── YoloVision/                      # Configuration de vision par ordinateur
+    ├── data.yaml                    # Config des classes YOLO
+    ├── train.py                     # Script d'entraînement de modèle YOLO
+    └── yolov8n.pt                   # Poids YOLO de base
 ```
 
 ## 🔧 Modules
@@ -385,25 +395,20 @@ app.run()  # Lance la boucle capure/traitement
 
 ---
 
-### `dashboard.py` (Streamlit)
+### `api/main.py` (FastAPI Server)
 
 **Responsabilités** :
 
-- Interface utilisateur web
-- Visualisation temps réel
-- Auto-refresh des données
+- Exposition d'une API REST hautes performances pour alimenter le Cockpit.
+- Calcul en temps réel des statistiques et de la volatilité logarithmique.
+- Modélisation dynamique du prochain crash via OLS & réseaux de neurones LSTM.
 
-**Composants** :
+**Points d'entrée de l'API** :
 
-- Dernier multiplicateur + timestamp
-- Prédiction avec IC
-- Graphique historique temps/multiplicateur
-- Auto-refresh toutes les secondes
+- `GET /api/status` : Renvoie la santé du serveur et le nombre d'entrées SQLite.
+- `GET /api/history` : Distribue les 50 derniers vols capturés pour affichage graphique.
+- `GET /api/predict` : Calcule et renvoie la prédiction du prochain crash, le cashout de sécurité et l'écart-type.
 
-```bash
-streamlit run dashboard.py
-# Ouvre http://localhost:8501
-```
 
 ## ⚙️ Configuration
 
@@ -488,17 +493,6 @@ pytesseract.pytesseract.pytesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesse
 2. Format image : YOLOv8 accepte BGR (OpenCV)
 3. Seuil confiance : augmenter `conf=0.3` si détections manquantes
 
-### ❌ Streamlit ne démarre pas
-
-**Solution** :
-
-```bash
-# Réinstaller streamlit
-pip install --upgrade streamlit
-
-# Ou utiliser localement
-streamlit run dashboard.py --server.runOnSave true
-```
 
 ### ❌ Performance lente / GPU pas utilisé
 
@@ -544,18 +538,18 @@ python main.py
 ## 📊 Exemple d'utilisation complète
 
 ```bash
-# Terminal 1 : Lancer le système de prédiction
+# Terminal 1 : Lancer la capture d'écran & l'OCR en direct
 python main.py
 
-# Terminal 2 : Lancer le dashboard (dans 10 secondes)
-streamlit run dashboard.py
+# Terminal 2 : Lancer l'API FastAPI Python
+python -m uvicorn api.main:app --reload --port 8000
+
+# Terminal 3 : Lancer le Cockpit Next.js
+cd web
+npm run dev
 ```
 
-Puis ouvrir http://localhost:8501 pour voir :
-
-- État en temps réel
-- Prédictions
-- Graphiques
+Puis ouvrir **`http://localhost:3000`** pour accéder au centre de contrôle et aux prédictions en direct !
 
 ## 🔍 Vers futur
 
@@ -579,4 +573,4 @@ Développé pour l'analyse du jeu Aviator
 
 **Dernière mise à jour** : Février 2026
 **Version Python** : 3.10+
-**Framework** : Streamlit + YOLO + Scikit-learn
+**Framework** : Next.js (React) + FastAPI + Tailwind CSS + YOLOv8 + PyTorch
